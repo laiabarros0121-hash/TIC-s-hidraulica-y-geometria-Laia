@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidráulica y Geometría</title>
+    <style>
+        :root {
+            --primary: #9d4edf;
+            --primary-light: #f5e6ff;
+            --secondary: #e63946;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --accent: #4cc9f0;
+            --success: #2a9d8f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary-light);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        header h2 {
+            font-size: 16px;
+            color: #6c757d;
+            font-weight: 400;
+        }
+
+        .meta-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 450px 1fr;
+            }
+        }
+
+        .sticky-panel {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .canvas-container {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            background: #fff;
+        }
+
+        .controls {
+            margin-top: 20px;
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #495057;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ced4da;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--dark);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .final-results {
+            background: linear-gradient(135deg, var(--primary), #7b2cbf);
+            color: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(157, 78, 223, 0.25);
+        }
+
+        .final-results h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 480px) {
+            .result-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .result-box {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-box div:first-child {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        .result-box div:last-child {
+            font-size: 28px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Hidráulica y Geometría</h1>
+        <h2>Cálculo Dinámico de Área Mojada y Perímetro Mojado</h2>
+    </header>
+
+    <div class="meta-info">
+        <div><strong>Institución:</strong> Universidad Técnica de Ambato</div>
+        <div><strong>Facultad:</strong> Ingeniería Civil y Mecánica</div>
+        <div><strong>Estudiante:</strong> Barros Rivera Jaía Celeste</div>
+        <div><strong>Asignatura:</strong> Tecnologías de la Información y Comunicación</div>
+    </div>
+
+    <div class="grid-layout">
+        <div class="sticky-panel">
+            <div class="canvas-container">
+                <canvas id="geometryCanvas" width="400" height="300"></canvas>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="paramY">Altura del agua (y) en metros:</label>
+                        <input type="number" id="paramY" class="input-field" step="0.01" min="0.01" value="1.10">
+                    </div>
+                    <div class="control-group">
+                        <label for="paramBase">Base del canal (b_inferior) en metros:</label>
+                        <input type="number" id="paramBase" class="input-field" step="0.01" min="0.01" value="1.20">
+                    </div>
+                    <div class="control-group">
+                        <label for="paramD">Diámetro de la curvatura (D) en metros:</label>
+                        <input type="number" id="paramD" class="input-field" step="0.01" min="0.01" value="1.50">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="steps">
+            <div class="final-results">
+                <h2>Resultados Totales</h2>
+                <div class="result-grid">
+                    <div class="result-box">
+                        <div>Área Mojada Total (Am)</div>
+                        <div id="totalAm">2.491 m²</div>
+                    </div>
+                    <div class="result-box">
+                        <div>Perímetro Mojado (Pm)</div>
+                        <div id="totalPm">4.151 m</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('geometryCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const paramY = document.getElementById('paramY');
+    const paramBase = document.getElementById('paramBase');
+    const paramD = document.getElementById('paramD');
+
+    const totalAm = document.getElementById('totalAm');
+    const totalPm = document.getElementById('totalPm');
+
+    function calcularYDibujar() {
+        let y = parseFloat(paramY.value);
+        let base = parseFloat(paramBase.value);
+        let D = parseFloat(paramD.value);
+
+        // Control de estabilidad
+        if (isNaN(y) || y <= 0) y = 0.1;
+        if (isNaN(base) || base <= 0) base = 0.1;
+        if (isNaN(D) || D <= 0) D = 0.1;
+
+        const r = D / 2;
+
+        const b1 = 0.8 * y; 
+        const A1 = (b1 * y) / 2;
+        const hip1 = Math.sqrt(b1*b1 + y*y);
+
+        const A2 = base * y;
+
+        let h4 = y - r;
+        if (h4 < 0) h4 = 0;
+        if (h4 > r) h4 = r; 
+
+        let cosAlpha = h4 / r;
+        const alphaRad = Math.acos(cosAlpha);
+        const alphaDeg = alphaRad * (180 / Math.PI);
+        const thetaDeg = 180 - alphaDeg;
+        const thetaRad = thetaDeg * (Math.PI / 180);
+        
+        const b4 = Math.sqrt(Math.max(0, r*r - h4*h4));
+        const A4 = (b4 * h4) / 2;
+        const A3 = 0.5 * (thetaRad - Math.sin(thetaRad)) * (r*r);
+        
+        const Am = A1 + A2 + A3 + A4;
+        const perimetroArco = (Math.PI * D * thetaDeg) / 360;
+        const Pm = hip1 + base + perimetroArco;
+
+        // Actualizar valores de los resultados finales en la interfaz
+        totalAm.innerText = `${Am.toFixed(3)} m²`;
+        totalPm.innerText = `${Pm.toFixed(3)} m`;
+
+        // Algoritmo de renderizado adaptativo en lienzo Canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        const maxMedida = Math.max(y, base, D, b1);
+        const scale = (canvas.width * 0.4) / maxMedida; 
+
+        const offsetX = (canvas.width - (base * scale)) / 2;
+        const offsetY = canvas.height - 50;
+
+        const p1 = { x: offsetX - b1*scale, y: offsetY - y*scale }; 
+        const p2 = { x: offsetX, y: offsetY };                     
+        const p3 = { x: offsetX + base*scale, y: offsetY };              
+        const circleCenter = { x: offsetX + base*scale, y: offsetY - r*scale };
+
+        // Dibujo del fluido interno
+        ctx.fillStyle = "rgba(76, 201, 240, 0.3)";
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(offsetX + base*scale + b4*scale, p1.y); 
+        ctx.arc(circleCenter.x, circleCenter.y, r*scale, Math.PI/2, Math.PI/2 - thetaRad, true);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Trazado de tramos del canal
+        ctx.lineWidth = 4;
+        
+        ctx.strokeStyle = "#e63946";
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#2a9d8f";
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#9d4edf";
+        ctx.beginPath();
+        ctx.arc(circleCenter.x, circleCenter.y, r*scale, Math.PI/2, Math.PI/2 - thetaRad, true);
+        ctx.stroke();
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#4cc9f0";
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(offsetX + base*scale + b4*scale, p1.y);
+        ctx.stroke();
+        ctx.setLineDash([]); 
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#ccc";
+        ctx.beginPath();
+        ctx.moveTo(10, offsetY);
+        ctx.lineTo(canvas.width - 10, offsetY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#2b2d42";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(`y = ${y.toFixed(2)}m`, offsetX - b1*scale - 5, offsetY - y*scale - 10);
+        ctx.fillText(`b = ${base.toFixed(2)}m`, offsetX + (base*scale)/2 - 20, offsetY + 18);
+    }
+
+    paramY.addEventListener('input', calcularYDibujar);
+    paramBase.addEventListener('input', calcularYDibujar);
+    paramD.addEventListener('input', calcularYDibujar);
+
+    calcularYDibujar();
+</script>
+
+</body>
+</html>
